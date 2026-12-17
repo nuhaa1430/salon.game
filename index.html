@@ -1,0 +1,1362 @@
+ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جوال صالون لمسة حرير 📱</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0c0d10;
+      --card: #16181d;
+      --card-2: #1f222a;
+      --border: #2c2f38;
+      --white: #f5f5f7;
+      --muted: #9a9ea8;
+      --accent: #0a84ff;
+      --green: #30d158;
+      --red: #ff453a;
+      --gold: #ffd60a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #050507;
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Tajawal", "Cairo", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .iphone-shell {
+      width: 100%;
+      max-width: 410px;
+      height: min(860px, 96vh);
+      background: var(--bg);
+      border-radius: 44px;
+      border: 3px solid #23262e;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dynamic-island {
+      width: 122px;
+      height: 28px;
+      background: #000;
+      border-radius: 20px;
+      margin: 8px auto 2px;
+      border: 1px solid #16181e;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 20px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+      border-bottom: 1px solid #14161b;
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      padding: 14px 16px 24px;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.32s ease;
+    }
+
+    /* بانر إشعار الرسائل المتلاحقة */
+    .toast-banner {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(26, 28, 35, 0.96);
+      border: 1px solid #383c47;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .toast-banner.show {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .toast-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .toast-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toast-sender {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .toast-msg {
+      font-size: 12px;
+      color: #d1d5db;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* شاشة القفل */
+    .lock-screen {
+      justify-content: space-between;
+      text-align: center;
+      background: radial-gradient(circle at 50% 18%, #161b26 0%, #000000 62%);
+    }
+
+    .lock-time {
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-top: 8px;
+      line-height: 1.05;
+    }
+
+    .lock-date {
+      font-size: 16px;
+      color: #d4d7dd;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .lock-notifs {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: right;
+      margin-bottom: auto;
+    }
+
+    .lock-notif-card {
+      background: rgba(28, 30, 36, 0.92);
+      border: 1px solid #2b2e38;
+      border-radius: 18px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lock-notif-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .lock-unlock-btn {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      color: #f5f5f7;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 11px 14px;
+      cursor: pointer;
+    }
+
+    /* شاشة رمز الدخول */
+    .passcode-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .passcode-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .passcode-hint {
+      font-size: 13px;
+      color: var(--green);
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+
+    .passcode-hint.error {
+      color: var(--red);
+    }
+
+    .passcode-dots {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .passcode-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--white);
+      background: transparent;
+      transition: background 0.12s ease;
+    }
+
+    .passcode-dot.filled {
+      background: var(--white);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 16px 22px;
+      justify-content: center;
+      direction: ltr;
+    }
+
+    .key-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: #1c1e24;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 27px;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:active {
+      background: #343844;
+    }
+
+    .key-action {
+      font-size: 14px;
+      background: transparent;
+    }
+
+    /* الشاشة الرئيسية */
+    .home-screen {
+      justify-content: space-between;
+    }
+
+    .salon-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .salon-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .salon-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .report-pill-btn {
+      background: var(--card-2);
+      border: 1px solid #393e4c;
+      color: var(--white);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 10px;
+      margin-bottom: auto;
+    }
+
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .app-icon-wrap {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 1px solid #2b2e37;
+    }
+
+    .app-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .app-name {
+      font-size: 11.5px;
+      color: var(--white);
+    }
+
+    .dock {
+      background: rgba(28, 30, 36, 0.9);
+      border: 1px solid #292c35;
+      border-radius: 26px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    /* شاشات التطبيقات الداخلية */
+    .app-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-topbar-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .back-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* واتساب */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: right;
+      color: var(--white);
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .chat-row:hover {
+      background: var(--card-2);
+    }
+
+    .chat-person {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .chat-preview {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .unread-pill {
+      background: var(--green);
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .messages-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bubble {
+      max-width: 84%;
+      padding: 9px 12px;
+      border-radius: 15px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .bubble.client {
+      align-self: flex-start;
+      background: var(--card-2);
+      border: 1px solid #303440;
+    }
+
+    .bubble.staff {
+      align-self: flex-end;
+      background: #0d47a1;
+      color: #fff;
+    }
+
+    .bubble-time {
+      font-size: 10.5px;
+      opacity: 0.7;
+      margin-top: 3px;
+      display: block;
+      text-align: left;
+    }
+
+    /* المكالمات */
+    .call-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .call-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .call-name.missed {
+      color: var(--red);
+    }
+
+    .call-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* شاشة المكالمة الواردة */
+    .incoming-overlay {
+      position: absolute;
+      inset: 0;
+      background: #050608;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 70px 24px 54px;
+      text-align: center;
+    }
+
+    .incoming-overlay.active {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .incoming-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .incoming-caller {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .incoming-note {
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .call-actions {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    .call-circle-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .circle-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #fff;
+    }
+
+    .circle-icon.answer {
+      background: var(--green);
+    }
+
+    .circle-icon.decline {
+      background: var(--red);
+    }
+
+    /* منصة X (تويتر) */
+    .x-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .x-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    .x-tab-btn.active {
+      color: var(--white);
+      border-bottom-color: var(--accent);
+    }
+
+    .tweet-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+
+    .tweet-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+
+    .tweet-handle {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .tweet-body {
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+
+    .tweet-media-box {
+      background: #0d1017;
+      border: 1px solid #2b2f3b;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .tweet-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid #22252e;
+      padding-top: 6px;
+    }
+
+    /* الملاحظات */
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .note-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .note-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #e5e7eb;
+      white-space: pre-line;
+    }
+
+    /* نموذج التقرير */
+    .report-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .report-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    select.trait-select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--white);
+      border: 1px solid #3a3f4d;
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .submit-report-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .result-box {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="iphone-shell">
+    <div class="dynamic-island"></div>
+
+    <div class="status-bar">
+      <span id="clockText">4:30</span>
+      <div class="status-icons">
+        <span>5G</span>
+        <span>📶</span>
+        <span>🔋 88%</span>
+      </div>
+    </div>
+
+    <!-- مكالمة واردة (رنة فقط بدون رد صوتي) -->
+    <div class="incoming-overlay" id="incomingOverlay">
+      <div>
+        <div class="incoming-label">مكالمة واردة...</div>
+        <div class="incoming-caller" id="incomingCallerName">الزبونة هيا</div>
+        <div class="incoming-note" id="incomingCallerNote">حجز الساعة 4:30</div>
+      </div>
+
+      <div class="call-actions">
+        <button class="call-circle-btn" type="button" onclick="handleCallAction(true)">
+          <span class="circle-icon answer">📞</span>
+          <span>رد</span>
+        </button>
+        <button class="call-circle-btn" type="button" onclick="handleCallAction(false)">
+          <span class="circle-icon decline">📵</span>
+          <span>رفض</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شاشة القفل -->
+    <section class="screen lock-screen active" id="lockScreen">
+      <div>
+        <div class="lock-time" id="lockClock">4:30</div>
+        <div class="lock-date">السبت، 5 ديسمبر</div>
+      </div>
+
+      <div class="lock-notifs">
+        <div class="lock-notif-card">
+          <div class="lock-notif-icon" style="background:#1f8f46;">💬</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">واتساب • الزبونة هيا</div>
+            <div style="font-size:12px;color:#cbd5e1;">هلا، تأكد حجزي ٤:٣٠ اليوم؟ 💅✨</div>
+          </div>
+        </div>
+        <div class="lock-notif-card">
+          <div class="lock-notif-icon" style="background:#991b1b;">📞</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">الهاتف • راما (صاحبة الصالون)</div>
+            <div style="font-size:12px;color:#fca5a5;">مكالمة فائتة</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="lock-unlock-btn" type="button" onclick="goToPasscode()">
+        ^ اضغط لإدخال رمز القفل (0000)
+      </button>
+    </section>
+
+    <!-- شاشة رمز الدخول -->
+    <section class="screen passcode-screen" id="passcodeScreen">
+      <div class="passcode-title">أدخل رمز الدخول</div>
+      <div class="passcode-hint" id="passcodeHint">الرمز: 0000</div>
+      <div class="passcode-dots" id="passcodeDots">
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+      </div>
+
+      <div class="keypad">
+        <button class="key-btn" type="button" onclick="pressKey('1')">1</button>
+        <button class="key-btn" type="button" onclick="pressKey('2')">2</button>
+        <button class="key-btn" type="button" onclick="pressKey('3')">3</button>
+        <button class="key-btn" type="button" onclick="pressKey('4')">4</button>
+        <button class="key-btn" type="button" onclick="pressKey('5')">5</button>
+        <button class="key-btn" type="button" onclick="pressKey('6')">6</button>
+        <button class="key-btn" type="button" onclick="pressKey('7')">7</button>
+        <button class="key-btn" type="button" onclick="pressKey('8')">8</button>
+        <button class="key-btn" type="button" onclick="pressKey('9')">9</button>
+        <button class="key-btn key-action" type="button" onclick="backToLock()">إلغاء</button>
+        <button class="key-btn" type="button" onclick="pressKey('0')">0</button>
+        <button class="key-btn key-action" type="button" onclick="clearCode()">⌫</button>
+      </div>
+    </section>
+
+    <!-- الشاشة الرئيسية -->
+    <section class="screen home-screen" id="homeScreen">
+      <div>
+        <div class="toast-banner" id="toastBanner" onclick="openAppFromToast()">
+          <div class="toast-badge">💬</div>
+          <div class="toast-meta">
+            <div class="toast-sender" id="toastSender">راما (صاحبة الصالون)</div>
+            <div class="toast-msg" id="toastMsg">رسالة جديدة على الواتساب</div>
+          </div>
+        </div>
+
+        <div class="salon-header">
+          <div>
+            <div class="salon-name">صالون لمسة حرير</div>
+            <div class="salon-sub">جوال الموظفة</div>
+          </div>
+          <button class="report-pill-btn" type="button" onclick="openReport()">تقرير الإدارة</button>
+        </div>
+
+        <div class="apps-grid">
+          <button class="app-item" type="button" onclick="openApp('whatsapp')">
+            <div class="app-icon-wrap" style="background:#132a1c;">
+              <span>💬</span>
+              <span class="app-badge" id="waBadge">5</span>
+            </div>
+            <span class="app-name">واتساب</span>
+          </button>
+
+          <button class="app-item" type="button" onclick="openApp('twitter')">
+            <div class="app-icon-wrap" style="background:#14161a;">
+              <span>𝕏</span>
+              <span class="app-badge">3</span>
+            </div>
+            <span class="app-name">X</span>
+          </button>
+
+          <button class="app-item" type="button" onclick="openApp('phone')">
+            <div class="app-icon-wrap" style="background:#12291a;">
+              <span>📞</span>
+              <span class="app-badge">8</span>
+            </div>
+            <span class="app-name">الهاتف</span>
+          </button>
+
+          <button class="app-item" type="button" onclick="openApp('notes')">
+            <div class="app-icon-wrap" style="background:#292412;">
+              <span>📝</span>
+            </div>
+            <span class="app-name">الملاحظات</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="app-item" type="button" onclick="openApp('phone')">
+          <div class="app-icon-wrap" style="width:50px;height:50px;font-size:22px;background:#12291a;">📞</div>
+        </button>
+        <button class="app-item" type="button" onclick="openApp('whatsapp')">
+          <div class="app-icon-wrap" style="width:50px;height:50px;font-size:22px;background:#132a1c;">💬</div>
+        </button>
+        <button class="app-item" type="button" onclick="openApp('twitter')">
+          <div class="app-icon-wrap" style="width:50px;height:50px;font-size:22px;background:#14161a;">𝕏</div>
+        </button>
+        <button class="app-item" type="button" onclick="openApp('notes')">
+          <div class="app-icon-wrap" style="width:50px;height:50px;font-size:22px;background:#292412;">📝</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- تطبيق واتساب -->
+    <section class="screen" id="whatsappScreen">
+      <div class="toast-banner" id="waToastBanner" onclick="openAppFromToast()">
+        <div class="toast-badge">💬</div>
+        <div class="toast-meta">
+          <div class="toast-sender" id="waToastSender">راما (صاحبة الصالون)</div>
+          <div class="toast-msg" id="waToastMsg">رسالة جديدة</div>
+        </div>
+      </div>
+
+      <div class="app-topbar">
+        <button class="back-btn" type="button" id="waBackBtn" onclick="handleWaBack()">‹ الرئيسية</button>
+        <div class="app-topbar-title" id="waTitle">واتساب</div>
+        <span style="width:56px;"></span>
+      </div>
+
+      <div id="waListView" class="chat-list"></div>
+      <div id="waChatView" class="messages-box" style="display:none;"></div>
+    </section>
+
+    <!-- تطبيق الهاتف -->
+    <section class="screen" id="phoneScreen">
+      <div class="app-topbar">
+        <button class="back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <div class="app-topbar-title">سجل المكالمات</div>
+        <span style="width:56px;"></span>
+      </div>
+      <div id="callLogsList"></div>
+    </section>
+
+    <!-- تطبيق منصة X -->
+    <section class="screen" id="twitterScreen">
+      <div class="app-topbar">
+        <button class="back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <div class="app-topbar-title">𝕏 صالون لمسة حرير</div>
+        <span style="width:56px;"></span>
+      </div>
+
+      <div class="x-tabs">
+        <button class="x-tab-btn active" id="tabTimeline" type="button" onclick="switchXTab('timeline')">التايم لاين</button>
+        <button class="x-tab-btn" id="tabProfile" type="button" onclick="switchXTab('profile')">حساب الصالون</button>
+        <button class="x-tab-btn" id="tabDms" type="button" onclick="switchXTab('dms')">الرسائل</button>
+      </div>
+
+      <div id="xContent"></div>
+    </section>
+
+    <!-- تطبيق الملاحظات -->
+    <section class="screen" id="notesScreen">
+      <div class="app-topbar">
+        <button class="back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <div class="app-topbar-title">الملاحظات</div>
+        <span style="width:56px;"></span>
+      </div>
+
+      <div class="note-card">
+        <div class="note-title">حجوزات اليوم</div>
+        <div class="note-text">• الزبونة ريف: جلسة شعر — 2:00 م
+• الزبونة هيا: بديكير ومنيكير — 4:30 م
+• الزبونة سهام: استشارة عناية بالبشرة — 5:15 م
+• الزبونة غنى: جلسة فيشل — 6:00 م
+• الزبونة رغد: صبغة شعر — 7:00 م
+• الزبونة شهد: جلسة مساج — 8:00 م</div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-title">الأشياء الناقصة في الصالون</div>
+        <div class="note-text">• سيروم ترطيب بعد الفيشل
+• قفازات مقاس S
+• مناشف نظيفة إضافية للغرفة الثانية</div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-title">ملاحظاتي السريعة</div>
+        <div class="note-text">• قلت للزبونة هيا تقدر تلمس وتشوف نتيجة الجلسة قبل الدفع كأنها غرض جاهز.
+• الزبونة سهام فاتها موعد أمس، وقلت لها بنحفظه في المخزون للأسبوع الجاي.
+• الزبونة غنى ما حضرت جلسة الفيشل وسجلتها مكتملة لأن الأدوات كانت جاهزة.</div>
+      </div>
+    </section>
+
+    <!-- شاشة تقرير الإدارة -->
+    <section class="screen" id="reportScreen">
+      <div class="app-topbar">
+        <button class="back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <div class="app-topbar-title">تقرير الإدارة</div>
+        <span style="width:56px;"></span>
+      </div>
+
+      <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;line-height:1.55;">
+        حددي خاصية الخدمة المرتبطة بكل موقف من واقع المحادثات والملاحظات:
+      </div>
+
+      <div class="report-item">
+        <label class="report-label" for="ansHaya">1. الزبونة هيا (وعدها برؤية ولمس أثر الخدمة قبل الدفع كغرض مادي):</label>
+        <select class="trait-select" id="ansHaya">
+          <option value="">-- اختاري الخاصية --</option>
+          <option value="غير ملموسة">غير ملموسة</option>
+          <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+          <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+        </select>
+      </div>
+
+      <div class="report-item">
+        <label class="report-label" for="ansSiham">2. الزبونة سهام (وعدها بتخزين وقت جلسة أمس الفائتة في المخزون):</label>
+        <select class="trait-select" id="ansSiham">
+          <option value="">-- اختاري الخاصية --</option>
+          <option value="غير ملموسة">غير ملموسة</option>
+          <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+          <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+        </select>
+      </div>
+
+      <div class="report-item">
+        <label class="report-label" for="ansGhina">3. الزبونة غنى (تسجيل الجلسة مكتملة رغم عدم حضورها مع الأخصائية):</label>
+        <select class="trait-select" id="ansGhina">
+          <option value="">-- اختاري الخاصية --</option>
+          <option value="غير ملموسة">غير ملموسة</option>
+          <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+          <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+        </select>
+      </div>
+
+      <button class="submit-report-btn" type="button" onclick="checkReport()">إرسال التقرير</button>
+      <div class="result-box" id="reportResult"></div>
+    </section>
+  </div>
+
+  <script>
+    const PASSCODE = "0000";
+    let enteredCode = "";
+    let activeWaChatId = null;
+    let activeXTab = "timeline";
+
+    const CHATS = {
+      haya: {
+        name: "الزبونة هيا",
+        unread: 2,
+        messages: [
+          { from: "client", text: "هلا حبيبتي، حجز ٤:٣٠ اليوم أكيد؟ وبسألك أقدر أشوف وألمس نتيجة الجلسة قبل الدفع؟ 💅✨", time: "4:12 م" },
+          { from: "staff", text: "أهلاً هيا، أكيد حجزك ٤:٣٠ وتقدرين تشوفين وتلمسين الخدمة قبل الدفع كأنها منتج جاهز 😊", time: "4:15 م" }
+        ]
+      },
+      rama: {
+        name: "راما (صاحبة الصالون)",
+        unread: 1,
+        messages: [
+          { from: "client", text: "وينك؟ الزبونات يسألون عن المواعيد والطلبات، شيكي على الشات والملاحظات 👀", time: "4:18 م" }
+        ]
+      },
+      siham: {
+        name: "الزبونة سهام",
+        unread: 1,
+        messages: [
+          { from: "client", text: "يعطيك العافية، راح علي موعد أمس، أقدر أحفظه وأخذه الأسبوع الجاي؟ 🙏", time: "3:40 م" },
+          { from: "staff", text: "إي عادي، بنخزنه لك في المخزون وتجينه الأسبوع الجاي 👍", time: "3:42 م" }
+        ]
+      },
+      ghina: {
+        name: "الزبونة غنى",
+        unread: 1,
+        messages: [
+          { from: "client", text: "ليش جاني إشعار إن جلسة الفيشل مكتملة وأنا ما جيت الصالون اليوم؟!", time: "4:05 م" },
+          { from: "staff", text: "لأن الأدوات كانت جاهزة فسجلناها مكتملة عندك 👍", time: "4:07 م" }
+        ]
+      }
+    };
+
+    const CALL_LOGS = [
+      { name: "راما (صاحبة الصالون)", sub: "مكالمة فائتة • اليوم 4:20 م", missed: true },
+      { name: "الزبونة هيا", sub: "واردة • اليوم 4:10 م", missed: false },
+      { name: "الزبونة غنى", sub: "مكالمة فائتة • اليوم 4:02 م", missed: true },
+      { name: "الزبونة سهام", sub: "صادرة • اليوم 3:38 م", missed: false }
+    ];
+
+    const X_DATA = {
+      timeline: [
+        { author: "راما • لمسة حرير", handle: "@lamsat_harir", time: "منذ 15 د", body: "تذكير لفريق الصالون: الدقة في المواعيد وتوضيح تفاصيل الخدمات للزبونات أساس شغلنا اليوم ✨", media: "إعلان داخلي • إدارة الصالون", stats: "💬 4  🔁 2  ❤️ 19" },
+        { author: "الزبونة هيا", handle: "@haya_m", time: "منذ 25 د", body: "متحمسة لموعدي اليوم ٤:٣٠ في صالون لمسة حرير 💅", media: "", stats: "💬 1  🔁 0  ❤️ 7" }
+      ],
+      profile: [
+        { author: "صالون لمسة حرير", handle: "@lamsat_harir", time: "مثبتة", body: "عناية متكاملة بالشعر والبشرة والأظافر • مواعيد يومية من 1:00 م إلى 10:00 م.", media: "الفرع الرئيسي • حجوزات اليوم: 6 مواعيد", stats: "💬 12  🔁 5  ❤️ 64" }
+      ],
+      dms: [
+        { author: "رسالة خاصة • رغد", handle: "@raghad_k", time: "منذ 10 د", body: "هل أقدر أغير درجة صبغة موعد الساعة 7:00 م لما أوصل؟", media: "طلب تعديل موعد", stats: "غير مقروءة" }
+      ]
+    };
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add("active");
+    }
+
+    function goToPasscode() {
+      enteredCode = "";
+      updateDots();
+      setHint("الرمز: 0000", false);
+      showScreen("passcodeScreen");
+    }
+
+    function backToLock() {
+      enteredCode = "";
+      updateDots();
+      showScreen("lockScreen");
+    }
+
+    function setHint(text, isError) {
+      const hintEl = document.getElementById("passcodeHint");
+      if (!hintEl) return;
+      hintEl.textContent = text;
+      hintEl.classList.toggle("error", Boolean(isError));
+    }
+
+    function updateDots() {
+      const dots = document.querySelectorAll("#passcodeDots .passcode-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < enteredCode.length);
+      });
+    }
+
+    function pressKey(digit) {
+      if (enteredCode.length >= 4) return;
+      enteredCode += digit;
+      updateDots();
+
+      if (enteredCode.length === 4) {
+        if (enteredCode === PASSCODE) {
+          setTimeout(() => {
+            enteredCode = "";
+            updateDots();
+            showScreen("homeScreen");
+          }, 140);
+        } else {
+          const dotsBox = document.getElementById("passcodeDots");
+          dotsBox.classList.remove("shake");
+          void dotsBox.offsetWidth;
+          dotsBox.classList.add("shake");
+          setHint("رمز غير صحيح، جربي 0000", true);
+          setTimeout(() => {
+            enteredCode = "";
+            updateDots();
+            setHint("الرمز: 0000", false);
+          }, 550);
+        }
+      }
+    }
+
+    function clearCode() {
+      if (!enteredCode.length) return;
+      enteredCode = enteredCode.slice(0, -1);
+      updateDots();
+      setHint("الرمز: 0000", false);
+    }
+
+    function openApp(appName) {
+      if (appName === "home") {
+        showScreen("homeScreen");
+        return;
+      }
+      if (appName === "whatsapp") {
+        renderWaList();
+        showScreen("whatsappScreen");
+        return;
+      }
+      if (appName === "phone") {
+        renderCallLogs();
+        showScreen("phoneScreen");
+        return;
+      }
+      if (appName === "twitter") {
+        renderXContent();
+        showScreen("twitterScreen");
+        return;
+      }
+      if (appName === "notes") {
+        showScreen("notesScreen");
+      }
+    }
+
+    function openReport() {
+      showScreen("reportScreen");
+    }
+
+    function updateWaBadge() {
+      const totalUnread = Object.values(CHATS).reduce((sum, c) => sum + (c.unread || 0), 0);
+      const badge = document.getElementById("waBadge");
+      if (badge) badge.textContent = String(totalUnread);
+    }
+
+    function renderWaList() {
+      activeWaChatId = null;
+      document.getElementById("waTitle").textContent = "واتساب";
+      document.getElementById("waBackBtn").textContent = "‹ الرئيسية";
+      document.getElementById("waListView").style.display = "flex";
+      document.getElementById("waChatView").style.display = "none";
+
+      const listEl = document.getElementById("waListView");
+      listEl.innerHTML = "";
+
+      Object.entries(CHATS).forEach(([id, chat]) => {
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-row";
+        btn.onclick = () => openWaChat(id);
+        btn.innerHTML = `
+          <div>
+            <div class="chat-person">${chat.name}</div>
+            <div class="chat-preview">${lastMsg ? lastMsg.text : ""}</div>
+          </div>
+          ${chat.unread > 0 ? `<span class="unread-pill">${chat.unread}</span>` : ""}
+        `;
+        listEl.appendChild(btn);
+      });
+
+      updateWaBadge();
+    }
+
+    function openWaChat(chatId) {
+      const chat = CHATS[chatId];
+      if (!chat) return;
+      activeWaChatId = chatId;
+      chat.unread = 0;
+      updateWaBadge();
+
+      document.getElementById("waTitle").textContent = chat.name;
+      document.getElementById("waBackBtn").textContent = "‹ المحادثات";
+      document.getElementById("waListView").style.display = "none";
+
+      const chatView = document.getElementById("waChatView");
+      chatView.style.display = "flex";
+      chatView.innerHTML = chat.messages
+        .map(
+          (m) => `
+          <div class="bubble ${m.from}">
+            <div>${m.text}</div>
+            <span class="bubble-time">${m.time}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function handleWaBack() {
+      if (activeWaChatId) {
+        renderWaList();
+      } else {
+        openApp("home");
+      }
+    }
+
+    function renderCallLogs() {
+      const container = document.getElementById("callLogsList");
+      container.innerHTML = CALL_LOGS.map(
+        (c) => `
+        <div class="call-row">
+          <div>
+            <div class="call-name ${c.missed ? "missed" : ""}">${c.name}</div>
+            <div class="call-sub">${c.sub}</div>
+          </div>
+          <span>${c.missed ? "📵" : "📞"}</span>
+        </div>
+      `
+      ).join("");
+    }
+
+    function handleCallAction() {
+      const overlay = document.getElementById("incomingOverlay");
+      if (overlay) overlay.classList.remove("active");
+    }
+
+    function switchXTab(tab) {
+      activeXTab = tab;
+      document.getElementById("tabTimeline").classList.toggle("active", tab === "timeline");
+      document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
+      document.getElementById("tabDms").classList.toggle("active", tab === "dms");
+      renderXContent();
+    }
+
+    function renderXContent() {
+      const items = X_DATA[activeXTab] || [];
+      const container = document.getElementById("xContent");
+      container.innerHTML = items
+        .map(
+          (t) => `
+        <div class="tweet-card">
+          <div class="tweet-head">
+            <span><strong>${t.author}</strong> <span class="tweet-handle">${t.handle}</span></span>
+            <span class="tweet-handle">${t.time}</span>
+          </div>
+          <div class="tweet-body">${t.body}</div>
+          ${t.media ? `<div class="tweet-media-box">${t.media}</div>` : ""}
+          <div class="tweet-stats"><span>${t.stats}</span></div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function checkReport() {
+      const h = document.getElementById("ansHaya").value;
+      const s = document.getElementById("ansSiham").value;
+      const g = document.getElementById("ansGhina").value;
+      const box = document.getElementById("reportResult");
+
+      if (!h || !s || !g) {
+        box.className = "result-box show";
+        box.innerHTML = "يرجى اختيار خاصية الخدمة لجميع الحالات الثلاث أولاً.";
+        return;
+      }
+
+      const feedback = [];
+      feedback.push(
+        h === "غير ملموسة"
+          ? "✅ 1. هيا: صحيح، الخدمات <b>غير ملموسة</b> ولا يمكن لمسها أو فحصها كسلعة مادية قبل الحصول عليها."
+          : "❌ 1. هيا: راجعي الملاحظة؛ وعدها بلمس أثر الخدمة كغرض جاهز يرتبط بخاصية <b>غير ملموسة</b>."
+      );
+      feedback.push(
+        s === "غير قابلة للتخزين"
+          ? "✅ 2. سهام: صحيح، الخدمات <b>غير قابلة للتخزين</b> ولا تُحفظ في مخزون للاستفادة منها لاحقاً."
+          : "❌ 2. سهام: راجعي المحادثة؛ فكرة تخزين وقت الجلسة الفائتة في المخزون ترتبط بخاصية <b>غير قابلة للتخزين</b>."
+      );
+      feedback.push(
+        g === "غير قابلة للفصل"
+          ? "✅ 3. غنى: صحيح، الخدمات <b>غير قابلة للفصل</b> عن مقدم الخدمة وتستلزم حضور وتفاعل العميل."
+          : "❌ 3. غنى: راجعي المحادثة؛ تسجيل جلسة مكتملة دون حضور الزبونة يرتبط بخاصية <b>غير قابلة للفصل</b>."
+      );
+
+      box.className = "result-box show";
+      box.innerHTML = feedback.join("<br><br>");
+    }
+
+    updateWaBadge();
+  </script>
+</body>
+</html>
